@@ -2,25 +2,92 @@ package pui
 
 import (
 	"errors"
+	"io"
+	"os"
+	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
 )
 
 type Form struct {
-	opts    []string
-	form    *huh.Form
-	confirm *Confirm
+	form        *huh.Form
+	confirmSels bool
+
+	sels     []string
+	opts     []string
+	selExec  func() [][]string
+	multi    bool
+	selTitle func() string
+
+	conf      *Confirm
+	confExec  func() error
+	confDesc  func() string
+	confTitle func() string
+	confirmed bool
+
+	out io.Writer
+	in  io.Reader
 }
 
-func NewForm() *Form {
-	return &Form{
-		confirm: NewConfirm(),
+type Option func(f *Form)
+
+func NewForm(opts ...Option) *Form {
+	form := &Form{
+		conf:      NewConfirm(),
+		confTitle: func() string { return "execute?" },
+		selTitle:  func() string { return "select" },
+		out:       os.Stdout,
+		in:        os.Stdin,
+	}
+	form.selExec = func() [][]string {
+		if !form.confirmSels {
+			form.WriteSelections()
+			return [][]string{form.sels}
+		}
+		return [][]string{form.sels}
+	}
+	form.confExec = form.WriteSelections
+	for _, opt := range opts {
+		opt(form)
+	}
+	return form
+}
+
+func (form *Form) WriteSelections() error {
+	sels := strings.Join(form.sels, "\n")
+	sels += "\n"
+	_, err := form.out.Write([]byte(sels))
+	if err != nil {
+		return err
+	}
+	return nil
+}
+
+func (f *Form) Run() error {
+	selField := NewSelectField(f.opts).Value(&f.sels)
+	selForm := newForm(selField.WithTheme(theme))
+	err := selForm.Run()
+	if err != nil {
+		if errors.Is(err, huh.ErrUserAborted) {
+			return ErrActionCancelled
+		}
+		return err
+	}
+	if f.confirmSels {
+	}
+	f.selExec()
+	return nil
+}
+
+func WithOptions(opts ...string) Option {
+	return func(f *Form) {
+		f.opts = opts
 	}
 }
 
 func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
-	sel := NewSelectField(opts).Value(&f.opts)
+	sel := NewSelectField(opts).Value(&f.sels)
 	form := f.NewForm(sel)
 	err := form.Run()
 	if err != nil {
@@ -30,9 +97,9 @@ func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]s
 		return err
 	}
 	if len(desc) > 0 {
-		return f.Confirm(desc[0](f.opts), func() error { return exec(f.opts) })
+		return f.Confirm(desc[0](f.sels), func() error { return exec(f.sels) })
 	}
-	return exec(f.opts)
+	return exec(f.sels)
 }
 
 func (f *Form) Confirm(desc ConfirmDesc, exec func() error) error {
