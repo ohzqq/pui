@@ -20,6 +20,20 @@ func TestForm(t *testing.T) {
 	}
 }
 
+func TestFormConfirm(t *testing.T) {
+	c := qt.New(t)
+	form := NewForm(
+		WithOptions(testWantNames...),
+		WithConfirmation(),
+	)
+
+	err := form.Run()
+	if err != nil {
+		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+		return
+	}
+}
+
 func TestSel(t *testing.T) {
 	c := qt.New(t)
 	form := NewForm()
