@@ -14,7 +14,9 @@ type Form struct {
 }
 
 func NewForm() *Form {
-	return &Form{}
+	return &Form{
+		confirm: NewConfirm(),
+	}
 }
 
 func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
@@ -61,6 +63,12 @@ func (f *Form) NewForm(field huh.Field) *huh.Form {
 		huh.NewGroup(
 			field.WithTheme(theme),
 		),
+	).WithProgramOptions(tea.WithAltScreen())
+}
+
+func newForm(fields ...huh.Field) *huh.Form {
+	return huh.NewForm(
+		huh.NewGroup(fields...),
 	).WithProgramOptions(tea.WithAltScreen())
 }
 

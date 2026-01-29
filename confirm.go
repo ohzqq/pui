@@ -3,7 +3,6 @@ package pui
 import (
 	"errors"
 
-	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
 )
 
@@ -29,9 +28,6 @@ func NewConfirm(opts ...ConfirmOpt) *Confirm {
 	if c.titleFunc == nil {
 		c.titleFunc = NewTitle("execute?")
 	}
-	if c.descFunc == nil {
-		c.descFunc = NewDesc("")
-	}
 	return c
 }
 
@@ -42,7 +38,7 @@ func (c *Confirm) setOpts(opts ...ConfirmOpt) *Confirm {
 	return c
 }
 
-func (c *Confirm) NewField(val *bool, opts ...ConfirmOpt) huh.Field {
+func (c *Confirm) NewField(opts ...ConfirmOpt) huh.Field {
 	c.setOpts(opts...)
 
 	conf := huh.NewConfirm().
@@ -67,11 +63,8 @@ func (c *Confirm) NewForm(opts ...ConfirmOpt) *Confirm {
 			Value(&opt)
 		fields = append(fields, sel.WithTheme(theme))
 	}
-	fields = append(fields, c.NewField(&c.Value, opts...).WithTheme(theme))
-	c.form = huh.NewForm(
-		huh.NewGroup(fields...),
-	).
-		WithProgramOptions(tea.WithAltScreen())
+	fields = append(fields, c.NewField(opts...).WithTheme(theme))
+	c.form = newForm(fields...)
 	return c
 }
 

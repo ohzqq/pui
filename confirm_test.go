@@ -63,12 +63,12 @@ func TestNewConfirm(t *testing.T) {
 
 func TestConfirmModel(t *testing.T) {
 	c := qt.New(t)
-	//desc := func() string { return "description " }
 	exec := func() error {
 		println("do action")
 		return nil
 	}
 	conf := NewConfirm(
+		//WithDesc(NewDesc("this isa desc")),
 		WithSelections(testHuhOpts),
 	)
 	form := conf.NewForm()
