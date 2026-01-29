@@ -55,13 +55,30 @@ func NewForm(opts ...Option) *Form {
 }
 
 func (form *Form) WriteSelections() error {
-	sels := strings.Join(form.sels, "\n")
-	sels += "\n"
-	_, err := form.out.Write([]byte(sels))
+	_, err := form.Write(form.Bytes())
 	if err != nil {
 		return err
 	}
 	return nil
+}
+
+func (form *Form) Write(p []byte) (int, error) {
+	return form.out.Write(p)
+}
+
+func (form *Form) WriteTo(w io.Writer) (int, error) {
+	form.out = w
+	return form.Write(form.Bytes())
+}
+
+func (form *Form) String() string {
+	sels := strings.Join(form.sels, "\n")
+	sels += "\n"
+	return sels
+}
+
+func (form *Form) Bytes() []byte {
+	return []byte(form.String())
 }
 
 func (f *Form) Run() error {
