@@ -1,7 +1,9 @@
 package pui
 
 import (
-	"github.com/charmbracelet/bubbles/table"
+	"errors"
+
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
 )
 
@@ -9,11 +11,12 @@ type Confirm struct {
 	titleFunc func() string
 	wrapTitle bool
 	descFunc  func() string
+	selsFunc  func() []huh.Option[string]
 	wrapDesc  bool
-	val       *bool
-	pagerView bool
-	desc      table.Model
-	confirm   *huh.Form
+	Value     bool
+	form      *huh.Form
+	hasSels   bool
+	opts      []string
 }
 
 type ConfirmOpt func(*Confirm)
@@ -21,7 +24,7 @@ type ConfirmOpt func(*Confirm)
 type ConfirmDesc func() string
 
 func NewConfirm(opts ...ConfirmOpt) *Confirm {
-	c := &Confirm{}
+	c := &Confirm{opts: []string{}}
 	c.setOpts(opts...)
 	if c.titleFunc == nil {
 		c.titleFunc = NewTitle("execute?")
@@ -32,42 +35,6 @@ func NewConfirm(opts ...ConfirmOpt) *Confirm {
 	return c
 }
 
-//func (m *Confirm) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
-//  var cmd tea.Cmd
-//  var cmds []tea.Cmd
-//  switch msg := msg.(type) {
-//  case tea.KeyMsg:
-//    switch msg.String() {
-//    case "ctrl+c", "q":
-//      return m, tea.Quit
-//    case "tab":
-//      m.pagerView = !m.pagerView
-//    }
-//    switch m.pagerView {
-//    // update whichever model is focused
-//    case true:
-//      m.spinner, cmd = m.desc.Update(msg)
-//      cmds = append(cmds, cmd)
-//    default:
-//      m.timer, cmd = m.timer.Update(msg)
-//      cmds = append(cmds, cmd)
-//    }
-//  }
-//  return m, tea.Batch(cmds...)
-//}
-
-//func (m mainModel) View() string {
-//  var s string
-//  model := m.currentFocusedModel()
-//  if m.state == timerView {
-//    s += lipgloss.JoinHorizontal(lipgloss.Top, focusedModelStyle.Render(fmt.Sprintf("%4s", m.timer.View())), modelStyle.Render(m.spinner.View()))
-//  } else {
-//    s += lipgloss.JoinHorizontal(lipgloss.Top, modelStyle.Render(fmt.Sprintf("%4s", m.timer.View())), focusedModelStyle.Render(m.spinner.View()))
-//  }
-//  s += helpStyle.Render(fmt.Sprintf("\ntab: focus next • n: new %s • q: exit\n", model))
-//  return s
-//}
-
 func (c *Confirm) setOpts(opts ...ConfirmOpt) *Confirm {
 	for _, opt := range opts {
 		opt(c)
@@ -77,12 +44,49 @@ func (c *Confirm) setOpts(opts ...ConfirmOpt) *Confirm {
 
 func (c *Confirm) NewField(val *bool, opts ...ConfirmOpt) huh.Field {
 	c.setOpts(opts...)
-	return huh.NewConfirm().
+
+	conf := huh.NewConfirm().
 		TitleFunc(c.titleFunc, nil).
-		Value(val).
-		DescriptionFunc(c.descFunc, nil).
-		Affirmative("yes").
-		Negative("no")
+		Value(&c.Value).
+		Affirmative("execute").
+		Negative("cancel")
+
+	if c.descFunc != nil {
+		conf.DescriptionFunc(c.descFunc, nil)
+	}
+
+	return conf
+}
+
+func (c *Confirm) NewForm(opts ...ConfirmOpt) *Confirm {
+	fields := []huh.Field{}
+	if c.selsFunc != nil {
+		var opt string
+		sel := huh.NewSelect[string]().
+			OptionsFunc(c.selsFunc, nil).
+			Value(&opt)
+		fields = append(fields, sel.WithTheme(theme))
+	}
+	fields = append(fields, c.NewField(&c.Value, opts...).WithTheme(theme))
+	c.form = huh.NewForm(
+		huh.NewGroup(fields...),
+	).
+		WithProgramOptions(tea.WithAltScreen())
+	return c
+}
+
+func (c *Confirm) Run(exec func() error) error {
+	err := c.form.Run()
+	if err != nil {
+		if errors.Is(err, huh.ErrUserAborted) {
+			return ErrActionCancelled
+		}
+		return err
+	}
+	if !c.Value {
+		return ErrActionCancelled
+	}
+	return exec()
 }
 
 //func (c *Confirm) NewForm(val *bool, opts ...confirmOpt) huh.Form {
@@ -108,5 +112,11 @@ func WithTitle(fn func() string) ConfirmOpt {
 func WithDesc(fn func() string) ConfirmOpt {
 	return func(c *Confirm) {
 		c.descFunc = fn
+	}
+}
+
+func WithSelections(fn func() []huh.Option[string]) ConfirmOpt {
+	return func(c *Confirm) {
+		c.selsFunc = fn
 	}
 }

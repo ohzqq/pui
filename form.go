@@ -57,7 +57,11 @@ func (f *Form) Confirm(desc ConfirmDesc, exec func() error) error {
 //}
 
 func (f *Form) NewForm(field huh.Field) *huh.Form {
-	return huh.NewForm(huh.NewGroup(field.WithTheme(theme))).WithProgramOptions(tea.WithAltScreen())
+	return huh.NewForm(
+		huh.NewGroup(
+			field.WithTheme(theme),
+		),
+	).WithProgramOptions(tea.WithAltScreen())
 }
 
 func NewDesc(desc string) func() string {
