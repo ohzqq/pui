@@ -14,17 +14,17 @@ type ConfirmOpt func(*Confirm)
 
 type ConfirmDesc func() string
 
-func NewConfirm(val *bool, opts ...FormOpt) *Confirm {
+func NewConfirm(val *bool, opts ...ConfirmOpt) *Confirm {
 	c := &Confirm{
 		val: val,
 	}
 	for _, opt := range opts {
 		opt(c)
 	}
-	if titleFunc == nil {
+	if c.titleFunc == nil {
 		c.wrapTitle = true
 	}
-	if descFunc == nil {
+	if c.descFunc == nil {
 		c.wrapDesc = true
 	}
 	return c
@@ -49,6 +49,6 @@ func WithTitle(fn func() string) ConfirmOpt {
 
 func WithDesc(fn func() string) ConfirmOpt {
 	return func(c *Confirm) {
-		c.confirmFunc = fn
+		c.descFunc = fn
 	}
 }

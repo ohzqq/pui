@@ -39,7 +39,7 @@ func TestConfirmSel(t *testing.T) {
 		println("do something")
 		return nil
 	}
-	desc := func(sels []string) Desc {
+	desc := func(sels []string) ConfirmDesc {
 		var sb strings.Builder
 		for _, sel := range sels {
 			sb.WriteString(sel)
