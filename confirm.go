@@ -2,7 +2,9 @@ package pui
 
 import "github.com/charmbracelet/huh"
 
-func NewConfirmField(desc Desc, val *bool) huh.Field {
+type ConfirmDesc func() string
+
+func NewConfirmField(desc ConfirmDesc, val *bool) huh.Field {
 	c := huh.NewConfirm().
 		Title("perform op?").
 		Value(val).

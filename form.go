@@ -14,7 +14,7 @@ func NewForm() *Form {
 	return &Form{}
 }
 
-func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]string) Desc) error {
+func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
 	sel := NewSelectField(opts).Value(&f.opts)
 	form := huh.NewForm(huh.NewGroup(sel.WithTheme(theme)))
 	err := form.Run()
@@ -30,7 +30,7 @@ func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]s
 	return exec(f.opts)
 }
 
-func (f *Form) Confirm(desc Desc, exec func() error) error {
+func (f *Form) Confirm(desc ConfirmDesc, exec func() error) error {
 	var ok bool
 	form := huh.NewForm(huh.NewGroup(NewConfirmField(desc, &ok)))
 	err := form.Run()
