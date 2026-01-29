@@ -3,11 +3,14 @@ package pui
 import (
 	"errors"
 
+	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
 )
 
 type Form struct {
-	opts []string
+	opts    []string
+	form    *huh.Form
+	confirm *Confirm
 }
 
 func NewForm() *Form {
@@ -16,7 +19,7 @@ func NewForm() *Form {
 
 func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
 	sel := NewSelectField(opts).Value(&f.opts)
-	form := huh.NewForm(huh.NewGroup(sel.WithTheme(theme)))
+	form := f.NewForm(sel)
 	err := form.Run()
 	if err != nil {
 		if errors.Is(err, huh.ErrUserAborted) {
@@ -32,7 +35,7 @@ func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]s
 
 func (f *Form) Confirm(desc ConfirmDesc, exec func() error) error {
 	var ok bool
-	form := huh.NewForm(huh.NewGroup(NewConfirmField(desc, &ok)))
+	form := f.NewForm(NewConfirmField(desc, &ok))
 	err := form.Run()
 	if err != nil {
 		if errors.Is(err, huh.ErrUserAborted) {
@@ -44,6 +47,25 @@ func (f *Form) Confirm(desc ConfirmDesc, exec func() error) error {
 		return ErrActionCancelled
 	}
 	return exec()
+}
+
+//func (f *Form) RunConfirm(c *Confirm, exec func() error) error {
+//  var ok bool
+//  form := huh.NewForm(huh.NewGroup(
+//    c.NewField(&ok)),
+//  )
+//}
+
+func (f *Form) NewForm(field huh.Field) *huh.Form {
+	return huh.NewForm(huh.NewGroup(field.WithTheme(theme))).WithProgramOptions(tea.WithAltScreen())
+}
+
+func NewDesc(desc string) func() string {
+	return func() string { return desc }
+}
+
+func NewTitle(title string) func() string {
+	return func() string { return title }
 }
 
 var theme *huh.Theme = huh.ThemeCatppuccin()
