@@ -92,12 +92,11 @@ func (f *Form) Run() error {
 		return err
 	}
 	if f.confirmSels {
-
-		fn := func() []huh.Option[string] {
-			return huh.NewOptions(testWantNames...)
-		}
-		conf := NewConfirm(
-			WithSelections(fn),
+		conf := f.conf.NewForm(
+			WithSelections(
+				func() []huh.Option[string] {
+					return huh.NewOptions(f.sels...)
+				}),
 		)
 		return conf.Run(f.confExec)
 	}
@@ -114,6 +113,12 @@ func WithOptions(opts ...string) Option {
 func WithConfirmation() Option {
 	return func(f *Form) {
 		f.confirmSels = true
+	}
+}
+
+func WithExec(exec func() error) Option {
+	return func(f *Form) {
+		f.confExec = exec
 	}
 }
 

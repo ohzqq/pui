@@ -55,6 +55,7 @@ func (c *Confirm) NewField(opts ...ConfirmOpt) huh.Field {
 }
 
 func (c *Confirm) NewForm(opts ...ConfirmOpt) *Confirm {
+	c.setOpts(opts...)
 	fields := []huh.Field{}
 	if c.selsFunc != nil {
 		var opt string

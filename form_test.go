@@ -26,6 +26,25 @@ func TestFormConfirm(t *testing.T) {
 		WithOptions(testWantNames...),
 		WithConfirmation(),
 	)
+	err := form.Run()
+	if err != nil {
+		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+		return
+	}
+}
+
+func TestFormConfirmExec(t *testing.T) {
+	exec := func() error {
+		println("do something")
+		return nil
+	}
+
+	c := qt.New(t)
+	form := NewForm(
+		WithOptions(testWantNames...),
+		WithConfirmation(),
+		WithExec(exec),
+	)
 
 	err := form.Run()
 	if err != nil {
