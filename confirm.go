@@ -7,12 +7,12 @@ import (
 )
 
 type Confirm struct {
+	form      *huh.Form
 	titleFunc func() string
 	descFunc  func() string
 	selsFunc  func() []huh.Option[string]
 	execFunc  func() error
 	Value     bool
-	form      *huh.Form
 	hasSels   bool
 	opts      []string
 }
@@ -25,7 +25,7 @@ func NewConfirm(opts ...ConfirmOpt) *Confirm {
 	c := &Confirm{opts: []string{}}
 	c.setOpts(opts...)
 	if c.titleFunc == nil {
-		c.titleFunc = NewTitle("execute?")
+		c.titleFunc = NewTitleFunc("execute?")
 	}
 	return c
 }
@@ -37,9 +37,7 @@ func (c *Confirm) setOpts(opts ...ConfirmOpt) *Confirm {
 	return c
 }
 
-func (c *Confirm) NewField(opts ...ConfirmOpt) huh.Field {
-	c.setOpts(opts...)
-
+func (c *Confirm) NewField() huh.Field {
 	conf := huh.NewConfirm().
 		TitleFunc(c.titleFunc, nil).
 		Value(&c.Value).
@@ -58,12 +56,11 @@ func (c *Confirm) NewForm(opts ...ConfirmOpt) *Confirm {
 	fields := []huh.Field{}
 	if c.selsFunc != nil {
 		var opt string
-		sel := huh.NewSelect[string]().
-			OptionsFunc(c.selsFunc, nil).
+		sel := NewSelectFieldFunc(c.selsFunc).
 			Value(&opt)
 		fields = append(fields, sel.WithTheme(theme))
 	}
-	fields = append(fields, c.NewField(opts...).WithTheme(theme))
+	fields = append(fields, c.NewField().WithTheme(theme))
 	c.form = newForm(fields...)
 	return c
 }

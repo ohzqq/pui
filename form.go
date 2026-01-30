@@ -13,11 +13,13 @@ import (
 type Select struct {
 	confirmSels bool
 
-	sels     []string
 	opts     []string
 	selExec  func() [][]string
-	multi    bool
 	selTitle func() string
+	multi    bool
+	single   bool
+	sel      string
+	sels     []string
 
 	confirmForm  *Confirm
 	confirmExec  func() error
@@ -80,9 +82,15 @@ func (form *Select) Bytes() []byte {
 	return []byte(form.String())
 }
 
+func (f *Select) selField() huh.Field {
+	if f.single {
+		return NewSelectField(f.opts).Value(&f.sel).WithTheme(theme)
+	}
+	return NewMultiSelectField(f.opts).Value(&f.sels).WithTheme(theme)
+}
+
 func (f *Select) Run() error {
-	selField := NewMultiSelectField(f.opts).Value(&f.sels)
-	selForm := newForm(selField.WithTheme(theme))
+	selForm := newForm(f.selField())
 	err := selForm.Run()
 	if err != nil {
 		if errors.Is(err, huh.ErrUserAborted) {
@@ -91,15 +99,24 @@ func (f *Select) Run() error {
 		return err
 	}
 	if f.confirmSels {
+		sels := f.sels
+		if f.single {
+			sels = []string{f.sel}
+		}
+		if len(sels) < 1 {
+			return nil
+		}
 		conf := f.confirmForm.NewForm(
 			WithSelections(
 				func() []huh.Option[string] {
-					return huh.NewOptions(f.sels...)
+					return huh.NewOptions(sels...)
 				}),
 		)
 		return conf.Run(f.confirmExec)
+	} else {
+		f.selExec()
+		return nil
 	}
-	f.selExec()
 	return nil
 }
 
@@ -174,12 +191,18 @@ func newForm(fields ...huh.Field) *huh.Form {
 	).WithProgramOptions(tea.WithAltScreen())
 }
 
-func NewDesc(desc string) func() string {
+func NewDescFunc(desc string) func() string {
 	return func() string { return desc }
 }
 
-func NewTitle(title string) func() string {
+func NewTitleFunc(title string) func() string {
 	return func() string { return title }
+}
+
+func NewOptionsFunc(opts []string) func() []huh.Option[string] {
+	return func() []huh.Option[string] {
+		return huh.NewOptions(opts...)
+	}
 }
 
 var theme *huh.Theme = huh.ThemeCatppuccin()

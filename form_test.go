@@ -8,7 +8,7 @@ import (
 	"github.com/samber/lo"
 )
 
-func TestForm(t *testing.T) {
+func TestFormSel(t *testing.T) {
 	c := qt.New(t)
 	form := NewForm(
 		WithOptions(testWantNames...),
@@ -16,7 +16,6 @@ func TestForm(t *testing.T) {
 	err := form.Run()
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
-		return
 	}
 }
 

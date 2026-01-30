@@ -41,3 +41,10 @@ func NewSelectField(opts []string) *huh.Select[string] {
 		Title("select")
 	return sel
 }
+
+func NewSelectFieldFunc(fn func() []huh.Option[string]) *huh.Select[string] {
+	sel := huh.NewSelect[string]().
+		OptionsFunc(fn, nil).
+		Title("select")
+	return sel
+}
