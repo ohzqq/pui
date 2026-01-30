@@ -54,20 +54,9 @@ func TestFormConfirmExec(t *testing.T) {
 
 func TestSel(t *testing.T) {
 	c := qt.New(t)
-	form := NewForm()
-	opts := []string{"one poot", "two toot", "three moot"}
-	exec := func(sels []string) error {
-		var sb strings.Builder
-		for _, sel := range sels {
-			sb.WriteString(sel)
-			sb.WriteString(" > ")
-			sb.WriteString(lo.KebabCase(sel))
-			sb.WriteString("\n")
-		}
-		println(sb.String())
-		return nil
-	}
-	err := form.Select(opts, exec)
+	form := NewSelectForm()
+	form.Options([]string{"one poot", "two toot", "three moot"})
+	_, err := form.Run()
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 		return

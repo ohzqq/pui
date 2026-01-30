@@ -13,13 +13,14 @@ import (
 type Select struct {
 	confirmSels bool
 
-	opts     []string
-	selExec  func() [][]string
-	selTitle func() string
-	multi    bool
-	single   bool
-	sel      string
-	sels     []string
+	selectForm *SelectField
+	opts       []string
+	selExec    func() [][]string
+	selTitle   func() string
+	single     bool
+	sel        string
+	sep        string
+	sels       []string
 
 	confirmForm  *Confirm
 	confirmExec  func() error
@@ -106,13 +107,14 @@ func (f *Select) Run() error {
 		if len(sels) < 1 {
 			return nil
 		}
-		conf := f.confirmForm.NewForm(
+		err = f.confirmForm.Run(
+			f.confirmExec,
 			WithSelections(
 				func() []huh.Option[string] {
 					return huh.NewOptions(sels...)
 				}),
 		)
-		return conf.Run(f.confirmExec)
+		return err
 	} else {
 		f.selExec()
 		return nil
@@ -135,6 +137,12 @@ func WithConfirmation() Option {
 func WithExec(exec func() error) Option {
 	return func(f *Select) {
 		f.confirmExec = exec
+	}
+}
+
+func WithSep(sep string) Option {
+	return func(sel *Select) {
+		sel.sep = sep
 	}
 }
 
@@ -185,12 +193,6 @@ func (f *Select) NewForm(field huh.Field) *huh.Form {
 	).WithProgramOptions(tea.WithAltScreen())
 }
 
-func newForm(fields ...huh.Field) *huh.Form {
-	return huh.NewForm(
-		huh.NewGroup(fields...),
-	).WithProgramOptions(tea.WithAltScreen())
-}
-
 func NewDescFunc(desc string) func() string {
 	return func() string { return desc }
 }
@@ -203,6 +205,23 @@ func NewOptionsFunc(opts []string) func() []huh.Option[string] {
 	return func() []huh.Option[string] {
 		return huh.NewOptions(opts...)
 	}
+}
+
+func newForm(fields ...huh.Field) *huh.Form {
+	return huh.NewForm(
+		huh.NewGroup(fields...),
+	).WithProgramOptions(tea.WithAltScreen())
+}
+
+func runForm(form *huh.Form) error {
+	err := form.Run()
+	if err != nil {
+		if errors.Is(err, huh.ErrUserAborted) {
+			return ErrActionCancelled
+		}
+		return err
+	}
+	return nil
 }
 
 var theme *huh.Theme = huh.ThemeCatppuccin()

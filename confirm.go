@@ -7,7 +7,6 @@ import (
 )
 
 type Confirm struct {
-	form      *huh.Form
 	titleFunc func() string
 	descFunc  func() string
 	selsFunc  func() []huh.Option[string]
@@ -43,15 +42,13 @@ func (c *Confirm) NewField() huh.Field {
 		Value(&c.Value).
 		Affirmative("execute").
 		Negative("cancel")
-
 	if c.descFunc != nil {
 		conf.DescriptionFunc(c.descFunc, nil)
 	}
-
 	return conf
 }
 
-func (c *Confirm) NewForm(opts ...ConfirmOpt) *Confirm {
+func (c *Confirm) NewForm(opts ...ConfirmOpt) *huh.Form {
 	c.setOpts(opts...)
 	fields := []huh.Field{}
 	if c.selsFunc != nil {
@@ -61,12 +58,12 @@ func (c *Confirm) NewForm(opts ...ConfirmOpt) *Confirm {
 		fields = append(fields, sel.WithTheme(theme))
 	}
 	fields = append(fields, c.NewField().WithTheme(theme))
-	c.form = newForm(fields...)
-	return c
+	return newForm(fields...)
 }
 
-func (c *Confirm) Run(exec func() error) error {
-	err := c.form.Run()
+func (c *Confirm) Run(exec func() error, opts ...ConfirmOpt) error {
+	form := c.NewForm(opts...)
+	err := form.Run()
 	if err != nil {
 		if errors.Is(err, huh.ErrUserAborted) {
 			return ErrActionCancelled

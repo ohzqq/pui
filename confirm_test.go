@@ -71,8 +71,7 @@ func TestConfirmModel(t *testing.T) {
 		//WithDesc(NewDesc("this isa desc")),
 		WithSelections(testHuhOpts),
 	)
-	form := conf.NewForm()
-	err := form.Run(exec)
+	err := conf.Run(exec)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}
