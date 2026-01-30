@@ -3,10 +3,11 @@ package pui
 import "github.com/charmbracelet/huh"
 
 type SelectField struct {
-	sels     []string
 	selsFunc func([]string) []string
+	sels     []string
 	opts     []huh.Option[string]
 	multi    bool
+	sel      string
 	confirm  bool
 }
 
@@ -19,7 +20,7 @@ func (s *SelectField) Selections() []string {
 }
 
 func (s *SelectField) NewField(opts []string) huh.Field {
-	f := NewSelectField(opts).Value(&s.sels)
+	f := NewMultiSelectField(opts).Value(&s.sels)
 	return f.WithTheme(theme)
 }
 
@@ -27,8 +28,15 @@ func (s *SelectField) Run() error {
 	return nil
 }
 
-func NewSelectField(opts []string) *huh.MultiSelect[string] {
+func NewMultiSelectField(opts []string) *huh.MultiSelect[string] {
 	sel := huh.NewMultiSelect[string]().
+		Options(huh.NewOptions(opts...)...).
+		Title("select")
+	return sel
+}
+
+func NewSelectField(opts []string) *huh.Select[string] {
+	sel := huh.NewSelect[string]().
 		Options(huh.NewOptions(opts...)...).
 		Title("select")
 	return sel

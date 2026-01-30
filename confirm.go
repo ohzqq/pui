@@ -8,10 +8,9 @@ import (
 
 type Confirm struct {
 	titleFunc func() string
-	wrapTitle bool
 	descFunc  func() string
 	selsFunc  func() []huh.Option[string]
-	wrapDesc  bool
+	execFunc  func() error
 	Value     bool
 	form      *huh.Form
 	hasSels   bool
@@ -82,9 +81,6 @@ func (c *Confirm) Run(exec func() error) error {
 	}
 	return exec()
 }
-
-//func (c *Confirm) NewForm(val *bool, opts ...confirmOpt) huh.Form {
-//}
 
 func NewConfirmField(desc ConfirmDesc, val *bool) huh.Field {
 	c := huh.NewConfirm().

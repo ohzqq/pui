@@ -10,8 +10,7 @@ import (
 	"github.com/charmbracelet/huh"
 )
 
-type Form struct {
-	form        *huh.Form
+type Select struct {
 	confirmSels bool
 
 	sels     []string
@@ -20,25 +19,25 @@ type Form struct {
 	multi    bool
 	selTitle func() string
 
-	conf      *Confirm
-	confExec  func() error
-	confDesc  func() string
-	confTitle func() string
-	confirmed bool
+	confirmForm  *Confirm
+	confirmExec  func() error
+	confirmDesc  func() string
+	confirmTitle func() string
+	confirmed    bool
 
 	out io.Writer
 	in  io.Reader
 }
 
-type Option func(f *Form)
+type Option func(f *Select)
 
-func NewForm(opts ...Option) *Form {
-	form := &Form{
-		conf:      NewConfirm(),
-		confTitle: func() string { return "execute?" },
-		selTitle:  func() string { return "select" },
-		out:       os.Stdout,
-		in:        os.Stdin,
+func NewForm(opts ...Option) *Select {
+	form := &Select{
+		confirmForm:  NewConfirm(),
+		confirmTitle: func() string { return "execute?" },
+		selTitle:     func() string { return "select" },
+		out:          os.Stdout,
+		in:           os.Stdin,
 	}
 	form.selExec = func() [][]string {
 		if !form.confirmSels {
@@ -47,14 +46,14 @@ func NewForm(opts ...Option) *Form {
 		}
 		return [][]string{form.sels}
 	}
-	form.confExec = form.WriteSelections
+	form.confirmExec = form.WriteSelections
 	for _, opt := range opts {
 		opt(form)
 	}
 	return form
 }
 
-func (form *Form) WriteSelections() error {
+func (form *Select) WriteSelections() error {
 	_, err := form.Write(form.Bytes())
 	if err != nil {
 		return err
@@ -62,27 +61,27 @@ func (form *Form) WriteSelections() error {
 	return nil
 }
 
-func (form *Form) Write(p []byte) (int, error) {
+func (form *Select) Write(p []byte) (int, error) {
 	return form.out.Write(p)
 }
 
-func (form *Form) WriteTo(w io.Writer) (int, error) {
+func (form *Select) WriteTo(w io.Writer) (int, error) {
 	form.out = w
 	return form.Write(form.Bytes())
 }
 
-func (form *Form) String() string {
+func (form *Select) String() string {
 	sels := strings.Join(form.sels, "\n")
 	sels += "\n"
 	return sels
 }
 
-func (form *Form) Bytes() []byte {
+func (form *Select) Bytes() []byte {
 	return []byte(form.String())
 }
 
-func (f *Form) Run() error {
-	selField := NewSelectField(f.opts).Value(&f.sels)
+func (f *Select) Run() error {
+	selField := NewMultiSelectField(f.opts).Value(&f.sels)
 	selForm := newForm(selField.WithTheme(theme))
 	err := selForm.Run()
 	if err != nil {
@@ -92,38 +91,38 @@ func (f *Form) Run() error {
 		return err
 	}
 	if f.confirmSels {
-		conf := f.conf.NewForm(
+		conf := f.confirmForm.NewForm(
 			WithSelections(
 				func() []huh.Option[string] {
 					return huh.NewOptions(f.sels...)
 				}),
 		)
-		return conf.Run(f.confExec)
+		return conf.Run(f.confirmExec)
 	}
 	f.selExec()
 	return nil
 }
 
 func WithOptions(opts ...string) Option {
-	return func(f *Form) {
+	return func(f *Select) {
 		f.opts = opts
 	}
 }
 
 func WithConfirmation() Option {
-	return func(f *Form) {
+	return func(f *Select) {
 		f.confirmSels = true
 	}
 }
 
 func WithExec(exec func() error) Option {
-	return func(f *Form) {
-		f.confExec = exec
+	return func(f *Select) {
+		f.confirmExec = exec
 	}
 }
 
-func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
-	sel := NewSelectField(opts).Value(&f.sels)
+func (f *Select) Select(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
+	sel := NewMultiSelectField(opts).Value(&f.sels)
 	form := f.NewForm(sel)
 	err := form.Run()
 	if err != nil {
@@ -138,7 +137,7 @@ func (f *Form) Select(opts []string, exec func([]string) error, desc ...func([]s
 	return exec(f.sels)
 }
 
-func (f *Form) Confirm(desc ConfirmDesc, exec func() error) error {
+func (f *Select) Confirm(desc ConfirmDesc, exec func() error) error {
 	var ok bool
 	form := f.NewForm(NewConfirmField(desc, &ok))
 	err := form.Run()
@@ -161,7 +160,7 @@ func (f *Form) Confirm(desc ConfirmDesc, exec func() error) error {
 //  )
 //}
 
-func (f *Form) NewForm(field huh.Field) *huh.Form {
+func (f *Select) NewForm(field huh.Field) *huh.Form {
 	return huh.NewForm(
 		huh.NewGroup(
 			field.WithTheme(theme),
