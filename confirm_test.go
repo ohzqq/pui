@@ -45,6 +45,10 @@ func TestConfirmForm(t *testing.T) {
 		return
 	}
 	c.Assert(err, qt.IsNil)
+	if ok {
+		err = exec()
+		c.Assert(err, qt.IsNil)
+	}
 }
 
 func testHuhOpts() []huh.Option[string] {
