@@ -28,6 +28,10 @@ func NewConfirm(opts ...ConfirmOpt) *Confirm {
 		opts:      []string{},
 		titleFunc: NewTitleFunc("execute?"),
 	}
+	c.field = huh.NewConfirm().
+		Value(&c.Value).
+		Affirmative("execute").
+		Negative("cancel")
 	c.setOpts(opts...)
 	return c
 }
@@ -60,11 +64,10 @@ func (c *Confirm) newField() *huh.Confirm {
 }
 
 func (c *Confirm) NewDescField() huh.Field {
-	conf := c.newField()
 	if c.hasDesc {
-		conf.DescriptionFunc(c.descFunc, nil)
+		c.field.DescriptionFunc(c.descFunc, nil)
 	}
-	return conf
+	return c.field.WithTheme(theme)
 }
 
 func (c *Confirm) NewForm(opts ...ConfirmOpt) *huh.Form {

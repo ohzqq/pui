@@ -134,8 +134,13 @@ func WithConfirmation() Option {
 func WithConfirmationDesc(desc func() string) Option {
 	return func(f *Form) {
 		f.confirmSels = true
-		f.confirm.descFunc = desc
-		f.confirm.hasDesc = true
+		f.confirm.field.DescriptionFunc(desc, nil)
+	}
+}
+
+func WithConfirmTitle(title string) Option {
+	return func(f *Form) {
+		f.confirm.field.TitleFunc(func() string { return title }, nil)
 	}
 }
 
@@ -176,7 +181,7 @@ func (f *Form) Confirm(exec func() error, opts ...Option) error {
 	for _, opt := range opts {
 		opt(f)
 	}
-	form := newForm(f.confirm.NewDescField())
+	form := newForm(f.confirm.field)
 	err := runForm(form)
 	if err != nil {
 		return err

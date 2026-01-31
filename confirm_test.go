@@ -38,6 +38,7 @@ func TestConfirmForm(t *testing.T) {
 	}
 	err := form.Confirm(exec,
 		WithConfirmationDesc(desc),
+		WithConfirmTitle("title"),
 	)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
