@@ -14,7 +14,11 @@ type Form struct {
 
 	confirm   *ConfirmField
 	confirmed bool
+
+	theme *huh.Theme
 }
+
+var theme *huh.Theme = huh.ThemeCatppuccin()
 
 type Option func(f *Form)
 
@@ -22,6 +26,7 @@ func NewForm(opts ...Option) *Form {
 	form := &Form{
 		confirm: NewConfirm(),
 		sel:     NewSelectForm(),
+		theme:   huh.ThemeCatppuccin(),
 	}
 	for _, opt := range opts {
 		opt(form)
@@ -58,9 +63,15 @@ func WithConfirmTitle(title string) Option {
 	}
 }
 
-func WithSingle() Option {
-	return func(sel *Form) {
-		sel.sel.single = true
+func WithSingleSelection() Option {
+	return func(form *Form) {
+		form.sel.single = true
+	}
+}
+
+func WithTheme(theme *huh.Theme) Option {
+	return func(form *Form) {
+		form.theme = theme
 	}
 }
 
@@ -141,8 +152,6 @@ func runForm(form *huh.Form) error {
 	}
 	return nil
 }
-
-var theme *huh.Theme = huh.ThemeCatppuccin()
 
 type ActionCancelledErr struct{}
 
