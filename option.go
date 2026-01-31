@@ -12,7 +12,6 @@ func WithOptions(opts ...string) Option {
 
 func WithConfirmationDesc(desc func() string) Option {
 	return func(f *Form) {
-		f.confirmSels = true
 		f.confirm.field.DescriptionFunc(desc, nil)
 	}
 }
@@ -20,6 +19,20 @@ func WithConfirmationDesc(desc func() string) Option {
 func WithConfirmTitle(title string) Option {
 	return func(f *Form) {
 		f.confirm.field.TitleFunc(WrapFormString(title))
+	}
+}
+
+func WithSelectTitle(title string) Option {
+	return func(f *Form) {
+		f.sel.one.TitleFunc(WrapFormString(title))
+		f.sel.multi.TitleFunc(WrapFormString(title))
+	}
+}
+
+func WithSelectDesc(desc func() string) Option {
+	return func(f *Form) {
+		f.sel.one.DescriptionFunc(desc, nil)
+		f.sel.multi.DescriptionFunc(desc, nil)
 	}
 }
 

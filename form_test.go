@@ -32,7 +32,7 @@ var (
 
 func TestFormSelMultiExec(t *testing.T) {
 	c := qt.New(t)
-	sels, err := Select(testBadNames)
+	sels, err := MultiSelect(testBadNames)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}
@@ -43,7 +43,7 @@ func TestFormSelMultiExec(t *testing.T) {
 
 func TestFormSelMultiConfirmExec(t *testing.T) {
 	c := qt.New(t)
-	sels, err := Select(testBadNames)
+	sels, err := MultiSelect(testBadNames)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 		if errors.Is(err, ErrActionCancelled) {
@@ -77,8 +77,7 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 
 func TestFormSelSingle(t *testing.T) {
 	c := qt.New(t)
-	form := NewForm(WithSingleSelection())
-	sels, err := form.Select(testBadNames)
+	sels, err := Select(testBadNames)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}

@@ -5,6 +5,8 @@ import (
 )
 
 type SelectField struct {
+	one      *huh.Select[string]
+	multi    *huh.MultiSelect[string]
 	selected []string
 	opts     []string
 	single   bool
@@ -12,6 +14,10 @@ type SelectField struct {
 
 func NewSelectField() *SelectField {
 	field := &SelectField{}
+	field.one = huh.NewSelect[string]().
+		Title("select one")
+	field.multi = huh.NewMultiSelect[string]().
+		Title("select many")
 	return field
 }
 
@@ -21,13 +27,11 @@ func (s *SelectField) Field() huh.Field {
 		if len(s.selected) < 1 {
 			s.selected = append(s.selected, "")
 		}
-		return huh.NewSelect[string]().
-			Options(opts...).
-			Value(&s.selected[0]).
-			Title("select")
+		s.one.Options(opts...).
+			Value(&s.selected[0])
+		return s.one
 	}
-	return huh.NewMultiSelect[string]().
+	return s.multi.
 		Options(opts...).
-		Value(&s.selected).
-		Title("select")
+		Value(&s.selected)
 }
