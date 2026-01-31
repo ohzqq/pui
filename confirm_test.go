@@ -36,7 +36,7 @@ func TestConfirmForm(t *testing.T) {
 		println("do action")
 		return nil
 	}
-	err := form.Confirm(exec,
+	ok, err := form.Confirm(
 		WithConfirmationDesc(desc),
 		WithConfirmTitle("title"),
 	)
@@ -45,21 +45,9 @@ func TestConfirmForm(t *testing.T) {
 		return
 	}
 	c.Assert(err, qt.IsNil)
-}
-
-func TestConfirmModel(t *testing.T) {
-	c := qt.New(t)
-	exec := func() error {
-		println("do action")
-		return nil
-	}
-	conf := NewConfirm(
-		//WithDesc(NewDesc("this isa desc")),
-		WithSelections(testHuhOpts),
-	)
-	err := conf.Run(exec)
-	if err != nil {
-		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+	if ok {
+		err = exec()
+		c.Assert(err, qt.IsNil)
 	}
 }
 

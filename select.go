@@ -64,6 +64,9 @@ func (s *SelectField) NewField(opts []string) huh.Field {
 func (s *SelectField) Field() huh.Field {
 	opts := huh.NewOptions(s.opts...)
 	if s.single {
+		if len(s.selected) < 1 {
+			s.selected = append(s.selected, "")
+		}
 		return huh.NewSelect[string]().
 			Options(opts...).
 			Value(&s.selected[0]).

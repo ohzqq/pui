@@ -177,24 +177,32 @@ func (f *Form) Select(choices []string, opts ...Option) ([]string, error) {
 	return f.sel.Run()
 }
 
-func (f *Form) Confirm(exec func() error, opts ...Option) error {
+func (f *Form) Confirm(opts ...Option) (bool, error) {
 	for _, opt := range opts {
 		opt(f)
 	}
 	form := newForm(f.confirm.field)
 	err := runForm(form)
 	if err != nil {
-		return err
+		return false, err
 	}
-	if f.confirm.Value {
-		return exec()
-	}
-	return nil
+	return f.confirm.Value, nil
 }
 
-func (f *Form) ConfirmSelections(sels func() []string, opts ...Option) error {
+func (f *Form) ConfirmSelections(selsFn func() []string, exec func() error, opts ...Option) error {
 	for _, opt := range opts {
 		opt(f)
+	}
+	sel := NewSelectForm().Options(selsFn())
+	sel.single = true
+	conf := NewConfirm()
+	form := newForm(sel.Field(), conf.field)
+	err := runForm(form)
+	if err != nil {
+		return err
+	}
+	if conf.Value {
+		return exec()
 	}
 	return nil
 }
