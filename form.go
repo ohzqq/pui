@@ -166,45 +166,6 @@ func (f *Form) ConfirmSelections(sels []string, opts ...Option) (bool, error) {
 	return conf.Value, nil
 }
 
-func (f *Form) selz(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
-	sel := NewMultiSelectField(opts).Value(&f.sel.selected)
-	form := f.NewForm(sel)
-	err := form.Run()
-	if err != nil {
-		if errors.Is(err, huh.ErrUserAborted) {
-			return ErrActionCancelled
-		}
-		return err
-	}
-	if len(desc) > 0 {
-		return f.confz(desc[0](f.sel.selected), func() error { return exec(f.sel.selected) })
-	}
-	return exec(f.sel.selected)
-}
-
-func (f *Form) confz(desc ConfirmDesc, exec func() error) error {
-	var ok bool
-	form := f.NewForm(NewConfirmField(desc, &ok))
-	err := form.Run()
-	if err != nil {
-		if errors.Is(err, huh.ErrUserAborted) {
-			return ErrActionCancelled
-		}
-		return err
-	}
-	if !ok {
-		return ErrActionCancelled
-	}
-	return exec()
-}
-
-//func (f *Form) RunConfirm(c *Confirm, exec func() error) error {
-//  var ok bool
-//  form := huh.NewForm(huh.NewGroup(
-//    c.NewField(&ok)),
-//  )
-//}
-
 func (f *Form) NewForm(field huh.Field) *huh.Form {
 	return huh.NewForm(
 		huh.NewGroup(
