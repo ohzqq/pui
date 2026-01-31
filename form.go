@@ -33,6 +33,7 @@ type Option func(f *Select)
 func NewForm(opts ...Option) *Select {
 	form := &Select{
 		confirmForm:  NewConfirm(),
+		SelectField:  NewSelectForm(),
 		confirmTitle: func() string { return "execute?" },
 		selTitle:     func() string { return "select" },
 		out:          os.Stdout,
