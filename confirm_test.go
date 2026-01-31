@@ -36,7 +36,7 @@ func TestConfirmForm(t *testing.T) {
 		println("do action")
 		return nil
 	}
-	err := form.Confirm(desc, exec)
+	err := form.confz(desc, exec)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 		return
@@ -53,7 +53,7 @@ func TestNewConfirm(t *testing.T) {
 		println("do action")
 		return nil
 	}
-	err := form.Confirm(desc, exec)
+	err := form.confz(desc, exec)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 		return

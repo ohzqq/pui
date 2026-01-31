@@ -8,14 +8,27 @@ import (
 	"github.com/samber/lo"
 )
 
-func TestFormSel(t *testing.T) {
+func TestFormSelMulti(t *testing.T) {
 	c := qt.New(t)
-	form := NewForm(
-		WithOptions(testWantNames...),
-	)
-	err := form.Run()
+	form := NewForm()
+	sels, err := form.Select(testBadNames)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+	}
+	for _, sel := range sels {
+		c.Assert(testBadNames, qt.Contains, sel)
+	}
+}
+
+func TestFormSelSingle(t *testing.T) {
+	c := qt.New(t)
+	form := NewForm(WithSingle())
+	sels, err := form.Select(testBadNames)
+	if err != nil {
+		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+	}
+	for _, sel := range sels {
+		c.Assert(testBadNames, qt.Contains, sel)
 	}
 }
 
@@ -82,7 +95,7 @@ func TestConfirmSel(t *testing.T) {
 		}
 		return sb.String
 	}
-	err := form.Select(opts, exec, desc)
+	err := form.selz(opts, exec, desc)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 		return
