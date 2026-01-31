@@ -9,7 +9,7 @@ import (
 
 type SelectField struct {
 	selsFunc func([]string) []string
-	exec     func([]string) ([]string, error)
+	exec     func([]string) error
 	sep      string
 	sels     []string
 	opts     []string

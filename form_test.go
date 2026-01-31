@@ -20,6 +20,29 @@ func TestFormSelMulti(t *testing.T) {
 	}
 }
 
+var (
+	testSelExec = func(sels []string) error {
+		for _, sel := range sels {
+			println(sel)
+		}
+		return nil
+	}
+)
+
+func TestFormSelMultiExec(t *testing.T) {
+	c := qt.New(t)
+	form := NewForm(
+		WithSelectionExec(testSelExec),
+	)
+	sels, err := form.Select(testBadNames)
+	if err != nil {
+		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+	}
+	for _, sel := range sels {
+		c.Assert(testBadNames, qt.Contains, sel)
+	}
+}
+
 func TestFormSelSingle(t *testing.T) {
 	c := qt.New(t)
 	form := NewForm(WithSingle())
@@ -55,7 +78,7 @@ func TestFormConfirmExec(t *testing.T) {
 	form := NewForm(
 		WithOptions(testWantNames...),
 		WithConfirmation(),
-		WithExec(exec),
+		WithConfirmExec(exec),
 	)
 
 	err := form.Run()
