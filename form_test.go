@@ -29,10 +29,24 @@ var (
 
 func TestFormSelMultiExec(t *testing.T) {
 	c := qt.New(t)
-	form := NewForm(
+	form := NewForm()
+	sels, err := form.Select(testBadNames,
 		WithSelectionExec(testSelExec),
 	)
-	sels, err := form.Select(testBadNames)
+	if err != nil {
+		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+	}
+	for _, sel := range sels {
+		c.Assert(testBadNames, qt.Contains, sel)
+	}
+}
+
+func TestFormSelMultiConfirmExec(t *testing.T) {
+	c := qt.New(t)
+	form := NewForm()
+	sels, err := form.Select(testBadNames,
+		WithSelectionExec(testSelExec),
+	)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}
