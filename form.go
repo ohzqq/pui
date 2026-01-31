@@ -89,20 +89,6 @@ func WrapFormString(val string) (func() string, any) {
 	return func() string { return val }, nil
 }
 
-func NewDescFunc(desc string) func() string {
-	return func() string { return desc }
-}
-
-func NewTitleFunc(title string) func() string {
-	return func() string { return title }
-}
-
-func NewOptionsFunc(opts []string) func() []huh.Option[string] {
-	return func() []huh.Option[string] {
-		return huh.NewOptions(opts...)
-	}
-}
-
 func newForm(fields ...huh.Field) *huh.Form {
 	return huh.NewForm(
 		huh.NewGroup(fields...),
