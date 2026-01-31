@@ -49,10 +49,10 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 	form := NewForm()
 	sels, err := form.Select(testBadNames)
 	if err != nil {
+		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 		if errors.Is(err, ErrActionCancelled) {
 			return
 		}
-		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}
 	for _, sel := range sels {
 		c.Assert(testBadNames, qt.Contains, sel)

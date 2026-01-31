@@ -1,10 +1,7 @@
 package pui
 
 import (
-	"strings"
-
 	"github.com/charmbracelet/huh"
-	"github.com/samber/lo"
 )
 
 type SelectField struct {
@@ -43,24 +40,6 @@ func (s *SelectField) Options(opts []string) *SelectField {
 	return s
 }
 
-func (s *SelectField) old() []string {
-	if len(s.selected) > 0 {
-		old := make([]string, len(s.selected))
-		for i, sel := range s.selected {
-			if idx := lo.IndexOf(s.opts, sel); idx > -1 {
-				old[i] = s.opts[idx]
-			}
-		}
-		return old
-	}
-	return []string{}
-}
-
-func (s *SelectField) NewField(opts []string) huh.Field {
-	f := NewMultiSelectField(opts).Value(&s.selected)
-	return f.WithTheme(theme)
-}
-
 func (s *SelectField) Field() huh.Field {
 	opts := huh.NewOptions(s.opts...)
 	if s.single {
@@ -93,17 +72,6 @@ func (s *SelectField) Run() ([]string, error) {
 		}
 	}
 	return s.selected, nil
-}
-
-func (s *SelectField) confirmOpts(sels []string) []string {
-	if s.sep == "" {
-		return s.selected
-	}
-	old := s.old()
-	selected := lo.Map(sels, func(sel string, idx int) string {
-		return strings.Join([]string{old[idx], sel}, s.sep)
-	})
-	return selected
 }
 
 func NewMultiSelectField(opts []string, vals ...string) *huh.MultiSelect[string] {
