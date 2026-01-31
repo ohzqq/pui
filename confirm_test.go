@@ -28,7 +28,7 @@ var (
 	}
 )
 
-func TestConfirm(t *testing.T) {
+func TestConfirmForm(t *testing.T) {
 	c := qt.New(t)
 	form := NewForm()
 	desc := func() string { return "description " }
@@ -36,45 +36,15 @@ func TestConfirm(t *testing.T) {
 		println("do action")
 		return nil
 	}
-	err := form.Confirm(desc, exec)
-	if err != nil {
-		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
-		return
-	}
-	c.Assert(err, qt.IsNil)
-}
-
-func TestNewConfirm(t *testing.T) {
-	t.SkipNow()
-	c := qt.New(t)
-	form := NewForm()
-	desc := func() string { return "description " }
-	exec := func() error {
-		println("do action")
-		return nil
-	}
-	err := form.Confirm(desc, exec)
-	if err != nil {
-		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
-		return
-	}
-	c.Assert(err, qt.IsNil)
-}
-
-func TestConfirmModel(t *testing.T) {
-	c := qt.New(t)
-	exec := func() error {
-		println("do action")
-		return nil
-	}
-	conf := NewConfirm(
-		//WithDesc(NewDesc("this isa desc")),
-		WithSelections(testHuhOpts()),
+	ok, err := form.Confirm(
+		WithConfirmDescFunc(desc),
+		WithConfirmTitle("title"),
 	)
-	err := conf.Run(exec)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+		return
 	}
+	c.Assert(err, qt.IsNil)
 }
 
 func testHuhOpts() []huh.Option[string] {

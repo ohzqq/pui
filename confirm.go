@@ -1,113 +1,22 @@
 package pui
 
 import (
-	"errors"
-
 	"github.com/charmbracelet/huh"
 )
 
-type Confirm struct {
-	titleFunc func() string
-	descFunc  func() string
-	descSel   []string
-	selsFunc  func() []string
-	execFunc  func() error
-	Value     bool
-	hasSels   bool
-	opts      []string
+type ConfirmField struct {
+	field *huh.Confirm
+	Value bool
+	opts  []string
 }
 
-type ConfirmOpt func(*Confirm)
-
-type ConfirmDesc func() string
-
-func NewConfirm(opts ...ConfirmOpt) *Confirm {
-	c := &Confirm{opts: []string{}}
-	c.setOpts(opts...)
-	if c.titleFunc == nil {
-		c.titleFunc = NewTitleFunc("execute?")
+func NewConfirmField() *ConfirmField {
+	c := &ConfirmField{
+		opts: []string{},
 	}
-	return c
-}
-
-func (c *Confirm) setOpts(opts ...ConfirmOpt) *Confirm {
-	for _, opt := range opts {
-		opt(c)
-	}
-	return c
-}
-
-func (c *Confirm) NewField() huh.Field {
-	conf := huh.NewConfirm().
-		TitleFunc(c.titleFunc, nil).
+	c.field = huh.NewConfirm().
 		Value(&c.Value).
 		Affirmative("execute").
 		Negative("cancel")
-	if c.descFunc != nil {
-		conf.DescriptionFunc(c.descFunc, nil)
-	}
-	return conf
-}
-
-func (c *Confirm) NewForm(opts ...ConfirmOpt) *huh.Form {
-	c.setOpts(opts...)
-	fields := []huh.Field{}
-	if c.selsFunc != nil {
-		var opt string
-		sel := NewSelectFieldFunc(c.selsFunc).
-			Value(&opt)
-		fields = append(fields, sel.WithTheme(theme))
-	}
-	fields = append(fields, c.NewField().WithTheme(theme))
-	return newForm(fields...)
-}
-
-func (c *Confirm) Run(exec func() error, opts ...ConfirmOpt) error {
-	form := c.NewForm(opts...)
-	err := form.Run()
-	if err != nil {
-		if errors.Is(err, huh.ErrUserAborted) {
-			return ErrActionCancelled
-		}
-		return err
-	}
-	if !c.Value {
-		return ErrActionCancelled
-	}
-	return exec()
-}
-
-func NewConfirmField(desc ConfirmDesc, val *bool) huh.Field {
-	c := huh.NewConfirm().
-		Title("perform op?").
-		Value(val).
-		DescriptionFunc(desc, nil).
-		Affirmative("execute").
-		Negative("cancel").
-		WithTheme(theme)
 	return c
-}
-
-func WithTitle(fn func() string) ConfirmOpt {
-	return func(c *Confirm) {
-		c.titleFunc = fn
-	}
-}
-
-func WithDesc(fn func() string) ConfirmOpt {
-	return func(c *Confirm) {
-		c.descFunc = fn
-	}
-}
-
-func WithSelections(sels []huh.Option[string]) ConfirmOpt {
-	return func(c *Confirm) {
-		c.selsFunc = func() []huh.Option[string] { return sels }
-	}
-}
-
-func WithSelectionsFunc(fn func() string) ConfirmOpt {
-	return func(c *Confirm) {
-		c.selsFunc = fn
-	}
 }
