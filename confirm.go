@@ -10,7 +10,7 @@ type ConfirmField struct {
 	opts  []string
 }
 
-func NewConfirm() *ConfirmField {
+func NewConfirmField() *ConfirmField {
 	c := &ConfirmField{
 		opts: []string{},
 	}

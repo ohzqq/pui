@@ -10,21 +10,9 @@ type SelectField struct {
 	single   bool
 }
 
-func NewSelectForm() *SelectField {
+func NewSelectField() *SelectField {
 	field := &SelectField{}
 	return field
-}
-
-func (s *SelectField) Print(sels []string) error {
-	for _, sel := range sels {
-		println(sel)
-	}
-	return nil
-}
-
-func (s *SelectField) Options(opts []string) *SelectField {
-	s.opts = opts
-	return s
 }
 
 func (s *SelectField) Field() huh.Field {

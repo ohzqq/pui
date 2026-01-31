@@ -22,8 +22,8 @@ var theme *huh.Theme = huh.ThemeCatppuccin()
 
 func NewForm(opts ...Option) *Form {
 	form := &Form{
-		confirm: NewConfirm(),
-		sel:     NewSelectForm(),
+		confirm: NewConfirmField(),
+		sel:     NewSelectField(),
 		theme:   huh.ThemeCatppuccin(),
 	}
 	for _, opt := range opts {
@@ -70,6 +70,9 @@ func (f *Form) Confirm(opts ...Option) (bool, error) {
 }
 
 func (f *Form) ConfirmSelections(sels []string, opts ...Option) (bool, error) {
+	if len(sels) < 1 {
+		return false, ErrNoSelection
+	}
 	for _, opt := range opts {
 		opt(f)
 	}
@@ -80,14 +83,6 @@ func (f *Form) ConfirmSelections(sels []string, opts ...Option) (bool, error) {
 		return false, err
 	}
 	return frm.confirm.Value, nil
-}
-
-func (f *Form) NewForm(field huh.Field) *huh.Form {
-	return huh.NewForm(
-		huh.NewGroup(
-			field.WithTheme(theme),
-		),
-	).WithProgramOptions(tea.WithAltScreen())
 }
 
 func WrapFormString(val string) (func() string, any) {
@@ -132,3 +127,11 @@ func (a ActionCancelledErr) Error() string {
 }
 
 var ErrActionCancelled = ActionCancelledErr{}
+
+type NoSelectionErr struct{}
+
+func (a NoSelectionErr) Error() string {
+	return "a least one option needs to be selected"
+}
+
+var ErrNoSelection = NoSelectionErr{}

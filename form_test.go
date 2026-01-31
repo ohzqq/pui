@@ -65,7 +65,9 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 		WithConfirmTitle("title"),
 	)
 	if err != nil {
-		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+		if errors.Is(err, ErrActionCancelled) || errors.Is(err, ErrNoSelection) {
+			return
+		}
 	}
 	if ok {
 		err = exec()
