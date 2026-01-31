@@ -6,7 +6,7 @@ import (
 	"github.com/charmbracelet/huh"
 )
 
-type Confirm struct {
+type ConfirmField struct {
 	field     *huh.Confirm
 	title     string
 	titleFunc func() string
@@ -19,12 +19,12 @@ type Confirm struct {
 	opts      []string
 }
 
-type ConfirmOpt func(*Confirm)
+type ConfirmOpt func(*ConfirmField)
 
 type ConfirmDesc func() string
 
-func NewConfirm(opts ...ConfirmOpt) *Confirm {
-	c := &Confirm{
+func NewConfirm(opts ...ConfirmOpt) *ConfirmField {
+	c := &ConfirmField{
 		opts:      []string{},
 		titleFunc: NewTitleFunc("execute?"),
 	}
@@ -36,14 +36,14 @@ func NewConfirm(opts ...ConfirmOpt) *Confirm {
 	return c
 }
 
-func (c *Confirm) setOpts(opts ...ConfirmOpt) *Confirm {
+func (c *ConfirmField) setOpts(opts ...ConfirmOpt) *ConfirmField {
 	for _, opt := range opts {
 		opt(c)
 	}
 	return c
 }
 
-func (c *Confirm) NewField() huh.Field {
+func (c *ConfirmField) NewField() huh.Field {
 	conf := huh.NewConfirm().
 		TitleFunc(c.titleFunc, nil).
 		Value(&c.Value).
@@ -55,7 +55,7 @@ func (c *Confirm) NewField() huh.Field {
 	return conf
 }
 
-func (c *Confirm) newField() *huh.Confirm {
+func (c *ConfirmField) newField() *huh.Confirm {
 	return huh.NewConfirm().
 		TitleFunc(c.titleFunc, nil).
 		Value(&c.Value).
@@ -63,14 +63,14 @@ func (c *Confirm) newField() *huh.Confirm {
 		Negative("cancel")
 }
 
-func (c *Confirm) NewDescField() huh.Field {
+func (c *ConfirmField) NewDescField() huh.Field {
 	if c.hasDesc {
 		c.field.DescriptionFunc(c.descFunc, nil)
 	}
 	return c.field.WithTheme(theme)
 }
 
-func (c *Confirm) NewForm(opts ...ConfirmOpt) *huh.Form {
+func (c *ConfirmField) NewForm(opts ...ConfirmOpt) *huh.Form {
 	c.setOpts(opts...)
 	fields := []huh.Field{}
 	if c.selsFunc != nil {
@@ -83,7 +83,7 @@ func (c *Confirm) NewForm(opts ...ConfirmOpt) *huh.Form {
 	return newForm(fields...)
 }
 
-func (c *Confirm) Run(exec func() error, opts ...ConfirmOpt) error {
+func (c *ConfirmField) Run(exec func() error, opts ...ConfirmOpt) error {
 	form := c.NewForm(opts...)
 	err := form.Run()
 	if err != nil {
@@ -110,19 +110,19 @@ func NewConfirmField(desc ConfirmDesc, val *bool) huh.Field {
 }
 
 func WithTitle(fn func() string) ConfirmOpt {
-	return func(c *Confirm) {
+	return func(c *ConfirmField) {
 		c.titleFunc = fn
 	}
 }
 
 func WithDesc(fn func() string) ConfirmOpt {
-	return func(c *Confirm) {
+	return func(c *ConfirmField) {
 		c.descFunc = fn
 	}
 }
 
 func WithSelections(fn func() []huh.Option[string]) ConfirmOpt {
-	return func(c *Confirm) {
+	return func(c *ConfirmField) {
 		c.selsFunc = fn
 	}
 }

@@ -17,7 +17,7 @@ type Form struct {
 	selExec  func() [][]string
 	selTitle func() string
 
-	confirm      *Confirm
+	confirm      *ConfirmField
 	confirmExec  func() error
 	confirmDesc  func() string
 	confirmTitle func() string
@@ -87,38 +87,6 @@ func (f *Form) selField() huh.Field {
 	return NewMultiSelectField(f.sel.opts).Value(&f.sel.selected).WithTheme(theme)
 }
 
-func (f *Form) Run() error {
-	selForm := newForm(f.selField())
-	err := selForm.Run()
-	if err != nil {
-		if errors.Is(err, huh.ErrUserAborted) {
-			return ErrActionCancelled
-		}
-		return err
-	}
-	if f.confirmSels {
-		sels := f.sel.selected
-		if f.sel.single {
-			sels = f.sel.selected
-		}
-		if len(sels) < 1 {
-			return nil
-		}
-		err = f.confirm.Run(
-			f.confirmExec,
-			WithSelections(
-				func() []huh.Option[string] {
-					return huh.NewOptions(sels...)
-				}),
-		)
-		return err
-	} else {
-		f.selExec()
-		return nil
-	}
-	return nil
-}
-
 func WithOptions(opts ...string) Option {
 	return func(f *Form) {
 		f.sel.opts = opts
@@ -154,12 +122,6 @@ func WithSelectionExec(exec func([]string) error) Option {
 	return func(f *Form) {
 		f.sel.exec = exec
 		f.sel.hasExec = true
-	}
-}
-
-func WithSep(sep string) Option {
-	return func(sel *Form) {
-		sel.sel.sep = sep
 	}
 }
 
