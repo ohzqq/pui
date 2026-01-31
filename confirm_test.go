@@ -28,7 +28,7 @@ var (
 	}
 )
 
-func TestConfirm(t *testing.T) {
+func TestConfirmForm(t *testing.T) {
 	c := qt.New(t)
 	form := NewForm()
 	desc := func() string { return "description " }

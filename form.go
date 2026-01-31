@@ -13,14 +13,10 @@ import (
 type Select struct {
 	confirmSels bool
 
-	selectForm *SelectField
-	opts       []string
-	selExec    func() [][]string
-	selTitle   func() string
-	single     bool
-	sel        string
-	sep        string
-	sels       []string
+	*SelectField
+	selExec  func() [][]string
+	selTitle func() string
+	sel      string
 
 	confirmForm  *Confirm
 	confirmExec  func() error
