@@ -41,9 +41,9 @@ func NewForm(opts ...Option) *Form {
 	form.selExec = func() [][]string {
 		if !form.confirmSels {
 			form.WriteSelections()
-			return [][]string{form.sel.sels}
+			return [][]string{form.sel.selected}
 		}
-		return [][]string{form.sel.sels}
+		return [][]string{form.sel.selected}
 	}
 	form.confirmExec = form.WriteSelections
 	for _, opt := range opts {
@@ -70,7 +70,7 @@ func (form *Form) WriteTo(w io.Writer) (int, error) {
 }
 
 func (form *Form) String() string {
-	sels := strings.Join(form.sel.sels, "\n")
+	sels := strings.Join(form.sel.selected, "\n")
 	sels += "\n"
 	return sels
 }
@@ -81,10 +81,10 @@ func (form *Form) Bytes() []byte {
 
 func (f *Form) selField() huh.Field {
 	if f.sel.single {
-		f.sel.sels = append(f.sel.sels, "")
-		return NewSelectField(f.sel.opts).Value(&f.sel.sels[0]).WithTheme(theme)
+		f.sel.selected = append(f.sel.selected, "")
+		return NewSelectField(f.sel.opts).Value(&f.sel.selected[0]).WithTheme(theme)
 	}
-	return NewMultiSelectField(f.sel.opts).Value(&f.sel.sels).WithTheme(theme)
+	return NewMultiSelectField(f.sel.opts).Value(&f.sel.selected).WithTheme(theme)
 }
 
 func (f *Form) Run() error {
@@ -97,9 +97,9 @@ func (f *Form) Run() error {
 		return err
 	}
 	if f.confirmSels {
-		sels := f.sel.sels
+		sels := f.sel.selected
 		if f.sel.single {
-			sels = f.sel.sels
+			sels = f.sel.selected
 		}
 		if len(sels) < 1 {
 			return nil
@@ -131,6 +131,14 @@ func WithConfirmation() Option {
 	}
 }
 
+func WithConfirmationDesc(desc func() string) Option {
+	return func(f *Form) {
+		f.confirmSels = true
+		f.confirmForm.descFunc = desc
+		f.confirmForm.hasDesc = true
+	}
+}
+
 func WithConfirmExec(exec func() error) Option {
 	return func(f *Form) {
 		f.confirmExec = exec
@@ -140,6 +148,7 @@ func WithConfirmExec(exec func() error) Option {
 func WithSelectionExec(exec func([]string) error) Option {
 	return func(f *Form) {
 		f.sel.exec = exec
+		f.sel.hasExec = true
 	}
 }
 
@@ -160,16 +169,23 @@ func (f *Form) Select(choices []string, opts ...Option) ([]string, error) {
 	for _, opt := range opts {
 		opt(f)
 	}
-	selForm := newForm(f.sel.Field())
-	err := runForm(selForm)
-	if err != nil {
-		return nil, err
+	return f.sel.Run()
+}
+
+func (f *Form) Confirm(exec func() error, opts ...Option) error {
+	for _, opt := range opts {
+		opt(f)
 	}
-	return f.sel.sels, nil
+	form := newForm(f.confirmForm.NewDescField())
+	err := runForm(form)
+	if err != nil {
+		return err
+	}
+	return exec()
 }
 
 func (f *Form) selz(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
-	sel := NewMultiSelectField(opts).Value(&f.sel.sels)
+	sel := NewMultiSelectField(opts).Value(&f.sel.selected)
 	form := f.NewForm(sel)
 	err := form.Run()
 	if err != nil {
@@ -179,9 +195,9 @@ func (f *Form) selz(opts []string, exec func([]string) error, desc ...func([]str
 		return err
 	}
 	if len(desc) > 0 {
-		return f.confz(desc[0](f.sel.sels), func() error { return exec(f.sel.sels) })
+		return f.confz(desc[0](f.sel.selected), func() error { return exec(f.sel.selected) })
 	}
-	return exec(f.sel.sels)
+	return exec(f.sel.selected)
 }
 
 func (f *Form) confz(desc ConfirmDesc, exec func() error) error {

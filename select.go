@@ -10,8 +10,9 @@ import (
 type SelectField struct {
 	selsFunc func([]string) []string
 	exec     func([]string) error
+	hasExec  bool
 	sep      string
-	sels     []string
+	selected []string
 	opts     []string
 	single   bool
 }
@@ -19,13 +20,22 @@ type SelectField struct {
 type SelectOpt func(*SelectField)
 
 func NewSelectForm() *SelectField {
-	return &SelectField{
+	field := &SelectField{
 		selsFunc: func(sels []string) []string { return sels },
 	}
+	field.exec = field.Print
+	return field
 }
 
 func (s *SelectField) Selections() []string {
-	return s.selsFunc(s.sels)
+	return s.selsFunc(s.selected)
+}
+
+func (s *SelectField) Print(sels []string) error {
+	for _, sel := range sels {
+		println(sel)
+	}
+	return nil
 }
 
 func (s *SelectField) Options(opts []string) *SelectField {
@@ -34,9 +44,9 @@ func (s *SelectField) Options(opts []string) *SelectField {
 }
 
 func (s *SelectField) old() []string {
-	if len(s.sels) > 0 {
-		old := make([]string, len(s.sels))
-		for i, sel := range s.sels {
+	if len(s.selected) > 0 {
+		old := make([]string, len(s.selected))
+		for i, sel := range s.selected {
 			if idx := lo.IndexOf(s.opts, sel); idx > -1 {
 				old[i] = s.opts[idx]
 			}
@@ -47,7 +57,7 @@ func (s *SelectField) old() []string {
 }
 
 func (s *SelectField) NewField(opts []string) huh.Field {
-	f := NewMultiSelectField(opts).Value(&s.sels)
+	f := NewMultiSelectField(opts).Value(&s.selected)
 	return f.WithTheme(theme)
 }
 
@@ -56,13 +66,13 @@ func (s *SelectField) Field() huh.Field {
 	if s.single {
 		return huh.NewSelect[string]().
 			Options(opts...).
-			Value(&s.sels[0]).
+			Value(&s.selected[0]).
 			Title("select").
 			WithTheme(theme)
 	}
 	return huh.NewMultiSelect[string]().
 		Options(opts...).
-		Value(&s.sels).
+		Value(&s.selected).
 		Title("select").
 		WithTheme(theme)
 }
@@ -73,12 +83,18 @@ func (s *SelectField) Run() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	return s.sels, nil
+	if s.hasExec {
+		err = s.exec(s.selected)
+		if err != nil {
+			return nil, err
+		}
+	}
+	return s.selected, nil
 }
 
 func (s *SelectField) confirmOpts(sels []string) []string {
 	if s.sep == "" {
-		return s.sels
+		return s.selected
 	}
 	old := s.old()
 	selected := lo.Map(sels, func(sel string, idx int) string {

@@ -9,6 +9,7 @@ import (
 type Confirm struct {
 	titleFunc func() string
 	descFunc  func() string
+	hasDesc   bool
 	selsFunc  func() []huh.Option[string]
 	execFunc  func() error
 	Value     bool
@@ -43,6 +44,22 @@ func (c *Confirm) NewField() huh.Field {
 		Affirmative("execute").
 		Negative("cancel")
 	if c.descFunc != nil {
+		conf.DescriptionFunc(c.descFunc, nil)
+	}
+	return conf
+}
+
+func (c *Confirm) field() *huh.Confirm {
+	return huh.NewConfirm().
+		TitleFunc(c.titleFunc, nil).
+		Value(&c.Value).
+		Affirmative("execute").
+		Negative("cancel")
+}
+
+func (c *Confirm) NewDescField() huh.Field {
+	conf := c.field()
+	if c.hasDesc {
 		conf.DescriptionFunc(c.descFunc, nil)
 	}
 	return conf
