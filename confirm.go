@@ -7,6 +7,8 @@ import (
 )
 
 type Confirm struct {
+	field     *huh.Confirm
+	title     string
 	titleFunc func() string
 	descFunc  func() string
 	hasDesc   bool
@@ -22,11 +24,11 @@ type ConfirmOpt func(*Confirm)
 type ConfirmDesc func() string
 
 func NewConfirm(opts ...ConfirmOpt) *Confirm {
-	c := &Confirm{opts: []string{}}
-	c.setOpts(opts...)
-	if c.titleFunc == nil {
-		c.titleFunc = NewTitleFunc("execute?")
+	c := &Confirm{
+		opts:      []string{},
+		titleFunc: NewTitleFunc("execute?"),
 	}
+	c.setOpts(opts...)
 	return c
 }
 
@@ -49,7 +51,7 @@ func (c *Confirm) NewField() huh.Field {
 	return conf
 }
 
-func (c *Confirm) field() *huh.Confirm {
+func (c *Confirm) newField() *huh.Confirm {
 	return huh.NewConfirm().
 		TitleFunc(c.titleFunc, nil).
 		Value(&c.Value).
@@ -58,7 +60,7 @@ func (c *Confirm) field() *huh.Confirm {
 }
 
 func (c *Confirm) NewDescField() huh.Field {
-	conf := c.field()
+	conf := c.newField()
 	if c.hasDesc {
 		conf.DescriptionFunc(c.descFunc, nil)
 	}

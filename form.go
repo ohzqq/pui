@@ -17,7 +17,7 @@ type Form struct {
 	selExec  func() [][]string
 	selTitle func() string
 
-	confirmForm  *Confirm
+	confirm      *Confirm
 	confirmExec  func() error
 	confirmDesc  func() string
 	confirmTitle func() string
@@ -31,7 +31,7 @@ type Option func(f *Form)
 
 func NewForm(opts ...Option) *Form {
 	form := &Form{
-		confirmForm:  NewConfirm(),
+		confirm:      NewConfirm(),
 		sel:          NewSelectForm(),
 		confirmTitle: func() string { return "execute?" },
 		selTitle:     func() string { return "select" },
@@ -104,7 +104,7 @@ func (f *Form) Run() error {
 		if len(sels) < 1 {
 			return nil
 		}
-		err = f.confirmForm.Run(
+		err = f.confirm.Run(
 			f.confirmExec,
 			WithSelections(
 				func() []huh.Option[string] {
@@ -134,8 +134,8 @@ func WithConfirmation() Option {
 func WithConfirmationDesc(desc func() string) Option {
 	return func(f *Form) {
 		f.confirmSels = true
-		f.confirmForm.descFunc = desc
-		f.confirmForm.hasDesc = true
+		f.confirm.descFunc = desc
+		f.confirm.hasDesc = true
 	}
 }
 
@@ -176,12 +176,15 @@ func (f *Form) Confirm(exec func() error, opts ...Option) error {
 	for _, opt := range opts {
 		opt(f)
 	}
-	form := newForm(f.confirmForm.NewDescField())
+	form := newForm(f.confirm.NewDescField())
 	err := runForm(form)
 	if err != nil {
 		return err
 	}
-	return exec()
+	if f.confirm.Value {
+		return exec()
+	}
+	return nil
 }
 
 func (f *Form) selz(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
