@@ -14,8 +14,6 @@ type SelectField struct {
 	single   bool
 }
 
-type SelectOpt func(*SelectField)
-
 func NewSelectForm() *SelectField {
 	field := &SelectField{
 		selsFunc: func(sels []string) []string { return sels },
