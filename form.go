@@ -38,14 +38,6 @@ func NewForm(opts ...Option) *Form {
 		out:          os.Stdout,
 		in:           os.Stdin,
 	}
-	form.selExec = func() [][]string {
-		if !form.confirmSels {
-			form.WriteSelections()
-			return [][]string{form.sel.selected}
-		}
-		return [][]string{form.sel.selected}
-	}
-	form.confirmExec = form.WriteSelections
 	for _, opt := range opts {
 		opt(form)
 	}

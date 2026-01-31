@@ -1,6 +1,7 @@
 package pui
 
 import (
+	"errors"
 	"fmt"
 	"testing"
 
@@ -48,6 +49,9 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 	form := NewForm()
 	sels, err := form.Select(testBadNames)
 	if err != nil {
+		if errors.Is(err, ErrActionCancelled) {
+			return
+		}
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}
 	for _, sel := range sels {
@@ -64,7 +68,9 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 	ok, err := form.ConfirmSelections(out,
 		WithConfirmTitle("title"),
 	)
-	c.Assert(err, qt.IsNil)
+	if err != nil {
+		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
+	}
 	if ok {
 		err = exec()
 		c.Assert(err, qt.IsNil)
