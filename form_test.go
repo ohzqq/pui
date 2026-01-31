@@ -54,21 +54,21 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 		c.Assert(testBadNames, qt.Contains, sel)
 	}
 	out := make([]string, len(sels))
-	selsFunc := func() []string {
-		for i, sel := range sels {
-			out[i] = fmt.Sprintf("%s > %s\n", sel, lo.SnakeCase(sel))
-		}
-		return out
+	for i, sel := range sels {
+		out[i] = fmt.Sprintf("%s > %s\n", sel, lo.SnakeCase(sel))
 	}
 	exec := func() error {
 		println("do action")
 		return nil
 	}
-	err = form.ConfirmSelections(selsFunc,
-		exec,
+	ok, err := form.ConfirmSelections(out,
 		WithConfirmTitle("title"),
 	)
 	c.Assert(err, qt.IsNil)
+	if ok {
+		err = exec()
+		c.Assert(err, qt.IsNil)
+	}
 }
 
 func TestFormSelSingle(t *testing.T) {
