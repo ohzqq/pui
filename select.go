@@ -67,12 +67,6 @@ func (s *SelectField) Run() ([]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	if s.hasExec {
-		err = s.exec(s.selected)
-		if err != nil {
-			return nil, err
-		}
-	}
 	return s.selected, nil
 }
 

@@ -2,8 +2,6 @@ package pui
 
 import (
 	"errors"
-	"io"
-	"os"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
@@ -12,30 +10,18 @@ import (
 type Form struct {
 	confirmSels bool
 
-	sel      *SelectField
-	selExec  func() [][]string
-	selTitle func() string
+	sel *SelectField
 
-	confirm      *ConfirmField
-	confirmExec  func() error
-	confirmDesc  func() string
-	confirmTitle func() string
-	confirmed    bool
-
-	out io.Writer
-	in  io.Reader
+	confirm   *ConfirmField
+	confirmed bool
 }
 
 type Option func(f *Form)
 
 func NewForm(opts ...Option) *Form {
 	form := &Form{
-		confirm:      NewConfirm(),
-		sel:          NewSelectForm(),
-		confirmTitle: func() string { return "execute?" },
-		selTitle:     func() string { return "select" },
-		out:          os.Stdout,
-		in:           os.Stdin,
+		confirm: NewConfirm(),
+		sel:     NewSelectForm(),
 	}
 	for _, opt := range opts {
 		opt(form)
@@ -73,19 +59,6 @@ func WithConfirmationDesc(desc func() string) Option {
 func WithConfirmTitle(title string) Option {
 	return func(f *Form) {
 		f.confirm.field.TitleFunc(WrapFormString(title))
-	}
-}
-
-func WithConfirmExec(exec func() error) Option {
-	return func(f *Form) {
-		f.confirmExec = exec
-	}
-}
-
-func WithSelectionExec(exec func([]string) error) Option {
-	return func(f *Form) {
-		f.sel.exec = exec
-		f.sel.hasExec = true
 	}
 }
 

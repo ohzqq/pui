@@ -32,9 +32,7 @@ var (
 
 func TestFormSelMultiExec(t *testing.T) {
 	c := qt.New(t)
-	sels, err := Select(testBadNames,
-		WithSelectionExec(testSelExec),
-	)
+	sels, err := Select(testBadNames)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}
