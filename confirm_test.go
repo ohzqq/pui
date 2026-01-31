@@ -37,7 +37,7 @@ func TestConfirmForm(t *testing.T) {
 		return nil
 	}
 	ok, err := form.Confirm(
-		WithConfirmationDesc(desc),
+		WithConfirmDescFunc(desc),
 		WithConfirmTitle("title"),
 	)
 	if err != nil {

@@ -10,9 +10,15 @@ func WithOptions(opts ...string) Option {
 	}
 }
 
-func WithConfirmationDesc(desc func() string) Option {
+func WithConfirmDescFunc(desc func() string) Option {
 	return func(f *Form) {
 		f.confirm.field.DescriptionFunc(desc, nil)
+	}
+}
+
+func WithConfirmDesc(desc string) Option {
+	return func(f *Form) {
+		f.confirm.field.DescriptionFunc(WrapFormString(desc))
 	}
 }
 

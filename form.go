@@ -33,7 +33,7 @@ func Select(choices []string, opts ...Option) ([]string, error) {
 }
 
 func MultiSelect(choices []string, opts ...Option) ([]string, error) {
-	return NewForm().MultiSelect(choices, opts...)
+	return NewForm().Select(choices, opts...)
 }
 
 func Confirm(opts ...Option) (bool, error) {
@@ -45,19 +45,6 @@ func ConfirmSelections(sels []string, opts ...Option) (bool, error) {
 }
 
 func (f *Form) Select(choices []string, opts ...Option) ([]string, error) {
-	f.sel.opts = choices
-	for _, opt := range opts {
-		opt(f)
-	}
-	form := newForm(f.sel.Field().WithTheme(f.theme))
-	err := runForm(form)
-	if err != nil {
-		return nil, err
-	}
-	return f.sel.selected, nil
-}
-
-func (f *Form) MultiSelect(choices []string, opts ...Option) ([]string, error) {
 	f.sel.opts = choices
 	for _, opt := range opts {
 		opt(f)
