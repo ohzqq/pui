@@ -43,37 +43,3 @@ func (s *SelectField) Field() huh.Field {
 		Value(&s.selected).
 		Title("select")
 }
-
-func (s *SelectField) Run() ([]string, error) {
-	form := newForm(s.Field())
-	err := runForm(form)
-	if err != nil {
-		return nil, err
-	}
-	return s.selected, nil
-}
-
-func NewMultiSelectField(opts []string, vals ...string) *huh.MultiSelect[string] {
-	sel := huh.NewMultiSelect[string]().
-		Options(huh.NewOptions(opts...)...).
-		Value(&vals).
-		Title("select")
-	return sel
-}
-
-func NewSelectField(opts []string, vals ...string) *huh.Select[string] {
-	sel := huh.NewSelect[string]().
-		Options(huh.NewOptions(opts...)...).
-		Title("select")
-	if len(vals) > 0 {
-		sel.Value(&vals[0])
-	}
-	return sel
-}
-
-func NewSelectFieldFunc(fn func() []huh.Option[string]) *huh.Select[string] {
-	sel := huh.NewSelect[string]().
-		OptionsFunc(fn, nil).
-		Title("select")
-	return sel
-}
