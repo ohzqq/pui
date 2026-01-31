@@ -38,6 +38,14 @@ func Select(choices []string, opts ...Option) ([]string, error) {
 	return NewForm().Select(choices, opts...)
 }
 
+func Confirm(opts ...Option) (bool, error) {
+	return NewForm().Confirm(opts...)
+}
+
+func ConfirmSelections(sels []string, opts ...Option) (bool, error) {
+	return NewForm().ConfirmSelections(sels, opts...)
+}
+
 func WithOptions(opts ...string) Option {
 	return func(f *Form) {
 		f.sel.opts = opts
@@ -99,14 +107,13 @@ func (f *Form) ConfirmSelections(sels []string, opts ...Option) (bool, error) {
 	for _, opt := range opts {
 		opt(f)
 	}
-	sel := NewForm(WithOptions(sels...), WithSingleSelection())
-	conf := NewConfirm()
-	form := newForm(sel.sel.Field(), conf.field)
+	frm := NewForm(WithOptions(sels...), WithSingleSelection())
+	form := newForm(frm.sel.Field(), frm.confirm.field)
 	err := runForm(form)
 	if err != nil {
 		return false, err
 	}
-	return conf.Value, nil
+	return frm.confirm.Value, nil
 }
 
 func (f *Form) NewForm(field huh.Field) *huh.Form {

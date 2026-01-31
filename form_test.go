@@ -43,8 +43,7 @@ func TestFormSelMultiExec(t *testing.T) {
 
 func TestFormSelMultiConfirmExec(t *testing.T) {
 	c := qt.New(t)
-	form := NewForm()
-	sels, err := form.Select(testBadNames)
+	sels, err := Select(testBadNames)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 		if errors.Is(err, ErrActionCancelled) {
@@ -62,7 +61,7 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 		println("do action")
 		return nil
 	}
-	ok, err := form.ConfirmSelections(out,
+	ok, err := ConfirmSelections(out,
 		WithConfirmTitle("title"),
 	)
 	if err != nil {
