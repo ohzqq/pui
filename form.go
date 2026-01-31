@@ -99,10 +99,9 @@ func (f *Form) ConfirmSelections(sels []string, opts ...Option) (bool, error) {
 	for _, opt := range opts {
 		opt(f)
 	}
-	sel := NewSelectForm().Options(sels)
-	sel.single = true
+	sel := NewForm(WithOptions(sels...), WithSingleSelection())
 	conf := NewConfirm()
-	form := newForm(sel.Field(), conf.field)
+	form := newForm(sel.sel.Field(), conf.field)
 	err := runForm(form)
 	if err != nil {
 		return false, err
