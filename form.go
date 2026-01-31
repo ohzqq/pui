@@ -4,7 +4,6 @@ import (
 	"errors"
 	"io"
 	"os"
-	"strings"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/huh"
@@ -42,33 +41,6 @@ func NewForm(opts ...Option) *Form {
 		opt(form)
 	}
 	return form
-}
-
-func (form *Form) WriteSelections() error {
-	_, err := form.Write(form.Bytes())
-	if err != nil {
-		return err
-	}
-	return nil
-}
-
-func (form *Form) Write(p []byte) (int, error) {
-	return form.out.Write(p)
-}
-
-func (form *Form) WriteTo(w io.Writer) (int, error) {
-	form.out = w
-	return form.Write(form.Bytes())
-}
-
-func (form *Form) String() string {
-	sels := strings.Join(form.sel.selected, "\n")
-	sels += "\n"
-	return sels
-}
-
-func (form *Form) Bytes() []byte {
-	return []byte(form.String())
 }
 
 func (f *Form) selField() huh.Field {
