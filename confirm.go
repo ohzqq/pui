@@ -9,7 +9,8 @@ import (
 type Confirm struct {
 	titleFunc func() string
 	descFunc  func() string
-	selsFunc  func() []huh.Option[string]
+	descSel   []string
+	selsFunc  func() []string
 	execFunc  func() error
 	Value     bool
 	hasSels   bool
@@ -99,7 +100,13 @@ func WithDesc(fn func() string) ConfirmOpt {
 	}
 }
 
-func WithSelections(fn func() []huh.Option[string]) ConfirmOpt {
+func WithSelections(sels []huh.Option[string]) ConfirmOpt {
+	return func(c *Confirm) {
+		c.selsFunc = func() []huh.Option[string] { return sels }
+	}
+}
+
+func WithSelectionsFunc(fn func() string) ConfirmOpt {
 	return func(c *Confirm) {
 		c.selsFunc = fn
 	}

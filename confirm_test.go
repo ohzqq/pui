@@ -69,7 +69,7 @@ func TestConfirmModel(t *testing.T) {
 	}
 	conf := NewConfirm(
 		//WithDesc(NewDesc("this isa desc")),
-		WithSelections(testHuhOpts),
+		WithSelections(testHuhOpts()),
 	)
 	err := conf.Run(exec)
 	if err != nil {

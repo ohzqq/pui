@@ -12,19 +12,17 @@ import (
 
 type Select struct {
 	confirmSels bool
+	exec        func(string) error
 
-	selectForm *SelectField
-	opts       []string
-	selExec    func() [][]string
-	selTitle   func() string
-	single     bool
-	sel        string
-	sep        string
-	sels       []string
+	*SelectField
+	selExec  func() [][]string
+	selTitle func() string
+	sel      string
 
 	confirmForm  *Confirm
+	selsFunc     func() []huh.Option[string]
 	confirmExec  func() error
-	confirmDesc  func() string
+	confirmDesc  func() []string
 	confirmTitle func() string
 	confirmed    bool
 
@@ -36,12 +34,14 @@ type Option func(f *Select)
 
 func NewForm(opts ...Option) *Select {
 	form := &Select{
+		SelectField:  NewSelectForm(),
 		confirmForm:  NewConfirm(),
 		confirmTitle: func() string { return "execute?" },
 		selTitle:     func() string { return "select" },
 		out:          os.Stdout,
 		in:           os.Stdin,
 	}
+	form.exec = form.writeSel
 	form.selExec = func() [][]string {
 		if !form.confirmSels {
 			form.WriteSelections()
@@ -64,6 +64,19 @@ func (form *Select) WriteSelections() error {
 	return nil
 }
 
+func (form *Select) writeSel(sel string) error {
+	sel = sel + "\n"
+	_, err := form.Write([]byte(sel))
+	return err
+}
+
+func (form *Select) writeSels(sels []string) error {
+	selz := strings.Join(sels, "\n")
+	selz += "\n"
+	_, err := form.Write([]byte(selz))
+	return err
+}
+
 func (form *Select) Write(p []byte) (int, error) {
 	return form.out.Write(p)
 }
@@ -74,9 +87,9 @@ func (form *Select) WriteTo(w io.Writer) (int, error) {
 }
 
 func (form *Select) String() string {
-	sels := strings.Join(form.sels, "\n")
-	sels += "\n"
-	return sels
+	selz := strings.Join(form.sels, "\n")
+	selz += "\n"
+	return selz
 }
 
 func (form *Select) Bytes() []byte {
@@ -100,6 +113,15 @@ func (f *Select) Run() error {
 		return err
 	}
 	if f.confirmSels {
+		exec := func() error {
+			for _, sel := range f.sels {
+				err := f.exec(sel)
+				if err != nil {
+					return err
+				}
+			}
+			return nil
+		}
 		sels := f.sels
 		if f.single {
 			sels = []string{f.sel}
@@ -107,17 +129,22 @@ func (f *Select) Run() error {
 		if len(sels) < 1 {
 			return nil
 		}
-		err = f.confirmForm.Run(
-			f.confirmExec,
-			WithSelections(
-				func() []huh.Option[string] {
-					return huh.NewOptions(sels...)
-				}),
-		)
+		if f.sep == "" {
+			f.sep = " > "
+		}
+		selected := f.confirmOpts(f.sels)
+		opts := []ConfirmOpt{
+			WithSelectionsFunc(f.selsFunc),
+		}
+		err = f.confirmForm.Run(exec, opts...)
 		return err
 	} else {
-		f.selExec()
-		return nil
+		for _, sel := range f.sels {
+			err := f.exec(sel)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }
@@ -128,13 +155,20 @@ func WithOptions(opts ...string) Option {
 	}
 }
 
-func WithConfirmation() Option {
+func WithConfirmation(opts ...ConfirmOpt) Option {
 	return func(f *Select) {
 		f.confirmSels = true
+		f.confirmForm = NewConfirm(opts...)
 	}
 }
 
-func WithExec(exec func() error) Option {
+func WithExec(exec func(string) error) Option {
+	return func(f *Select) {
+		f.exec = exec
+	}
+}
+
+func WithConfirmExec(exec func() error) Option {
 	return func(f *Select) {
 		f.confirmExec = exec
 	}

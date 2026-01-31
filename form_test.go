@@ -1,6 +1,7 @@
 package pui
 
 import (
+	"fmt"
 	"strings"
 	"testing"
 
@@ -33,16 +34,24 @@ func TestFormConfirm(t *testing.T) {
 }
 
 func TestFormConfirmExec(t *testing.T) {
-	exec := func() error {
-		println("do something")
+	exec := func(name string) error {
+		println(lo.SnakeCase(name))
 		return nil
+	}
+
+	desc := func() []string {
+		tr := make([]string, len(testBadNames))
+		for i, name := range testBadNames {
+			tr[i] = fmt.Sprintf("%s > %s\n", name, lo.SnakeCase(name))
+		}
+		return tr
 	}
 
 	c := qt.New(t)
 	form := NewForm(
-		WithOptions(testWantNames...),
-		WithConfirmation(),
+		WithOptions(testBadNames...),
 		WithExec(exec),
+		WithConfirmation(WithSelectionsFunc(desc)),
 	)
 
 	err := form.Run()
