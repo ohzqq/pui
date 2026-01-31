@@ -20,8 +20,6 @@ type Form struct {
 
 var theme *huh.Theme = huh.ThemeCatppuccin()
 
-type Option func(f *Form)
-
 func NewForm(opts ...Option) *Form {
 	form := &Form{
 		confirm: NewConfirm(),
@@ -46,49 +44,17 @@ func ConfirmSelections(sels []string, opts ...Option) (bool, error) {
 	return NewForm().ConfirmSelections(sels, opts...)
 }
 
-func WithOptions(opts ...string) Option {
-	return func(f *Form) {
-		f.sel.opts = opts
-	}
-}
-
-func WithConfirmation() Option {
-	return func(f *Form) {
-		f.confirmSels = true
-	}
-}
-
-func WithConfirmationDesc(desc func() string) Option {
-	return func(f *Form) {
-		f.confirmSels = true
-		f.confirm.field.DescriptionFunc(desc, nil)
-	}
-}
-
-func WithConfirmTitle(title string) Option {
-	return func(f *Form) {
-		f.confirm.field.TitleFunc(WrapFormString(title))
-	}
-}
-
-func WithSingleSelection() Option {
-	return func(form *Form) {
-		form.sel.single = true
-	}
-}
-
-func WithTheme(theme *huh.Theme) Option {
-	return func(form *Form) {
-		form.theme = theme
-	}
-}
-
 func (f *Form) Select(choices []string, opts ...Option) ([]string, error) {
 	f.sel.opts = choices
 	for _, opt := range opts {
 		opt(f)
 	}
-	return f.sel.Run()
+	form := newForm(f.sel.Field().WithTheme(f.theme))
+	err := runForm(form)
+	if err != nil {
+		return nil, err
+	}
+	return f.sel.selected, nil
 }
 
 func (f *Form) Confirm(opts ...Option) (bool, error) {
@@ -108,7 +74,7 @@ func (f *Form) ConfirmSelections(sels []string, opts ...Option) (bool, error) {
 		opt(f)
 	}
 	frm := NewForm(WithOptions(sels...), WithSingleSelection())
-	form := newForm(frm.sel.Field(), frm.confirm.field)
+	form := newForm(frm.sel.Field().WithTheme(f.theme), frm.confirm.field)
 	err := runForm(form)
 	if err != nil {
 		return false, err

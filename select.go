@@ -36,14 +36,12 @@ func (s *SelectField) Field() huh.Field {
 		return huh.NewSelect[string]().
 			Options(opts...).
 			Value(&s.selected[0]).
-			Title("select").
-			WithTheme(theme)
+			Title("select")
 	}
 	return huh.NewMultiSelect[string]().
 		Options(opts...).
 		Value(&s.selected).
-		Title("select").
-		WithTheme(theme)
+		Title("select")
 }
 
 func (s *SelectField) Run() ([]string, error) {
