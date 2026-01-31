@@ -29,12 +29,8 @@ func NewForm(opts ...Option) *Form {
 	return form
 }
 
-func (f *Form) selField() huh.Field {
-	if f.sel.single {
-		f.sel.selected = append(f.sel.selected, "")
-		return NewSelectField(f.sel.opts).Value(&f.sel.selected[0]).WithTheme(theme)
-	}
-	return NewMultiSelectField(f.sel.opts).Value(&f.sel.selected).WithTheme(theme)
+func Select(choices []string, opts ...Option) ([]string, error) {
+	return NewForm().Select(choices, opts...)
 }
 
 func WithOptions(opts ...string) Option {

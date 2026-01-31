@@ -5,29 +5,14 @@ import (
 )
 
 type SelectField struct {
-	selsFunc func([]string) []string
-	exec     func([]string) error
-	hasExec  bool
-	sep      string
 	selected []string
 	opts     []string
 	single   bool
 }
 
-func Select(choices []string, opts ...Option) ([]string, error) {
-	return NewForm().Select(choices, opts...)
-}
-
 func NewSelectForm() *SelectField {
-	field := &SelectField{
-		selsFunc: func(sels []string) []string { return sels },
-	}
-	field.exec = field.Print
+	field := &SelectField{}
 	return field
-}
-
-func (s *SelectField) Selections() []string {
-	return s.selsFunc(s.selected)
 }
 
 func (s *SelectField) Print(sels []string) error {
