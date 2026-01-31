@@ -29,10 +29,17 @@ func WithSelectTitle(title string) Option {
 	}
 }
 
-func WithSelectDesc(desc func() string) Option {
+func WithSelectDescFunc(desc func() string) Option {
 	return func(f *Form) {
 		f.sel.one.DescriptionFunc(desc, nil)
 		f.sel.multi.DescriptionFunc(desc, nil)
+	}
+}
+
+func WithSelectDesc(desc string) Option {
+	return func(f *Form) {
+		f.sel.one.DescriptionFunc(WrapFormString(desc))
+		f.sel.multi.DescriptionFunc(WrapFormString(desc))
 	}
 }
 

@@ -77,7 +77,10 @@ func TestFormSelMultiConfirmExec(t *testing.T) {
 
 func TestFormSelSingle(t *testing.T) {
 	c := qt.New(t)
-	sels, err := Select(testBadNames)
+	sels, err := Select(testBadNames,
+		WithSelectTitle("poot"),
+		WithSelectDesc("toot"),
+	)
 	if err != nil {
 		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
 	}
