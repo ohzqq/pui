@@ -140,7 +140,7 @@ func WithConfirmationDesc(desc func() string) Option {
 
 func WithConfirmTitle(title string) Option {
 	return func(f *Form) {
-		f.confirm.field.TitleFunc(func() string { return title }, nil)
+		f.confirm.field.TitleFunc(WrapFormString(title))
 	}
 }
 
@@ -192,6 +192,13 @@ func (f *Form) Confirm(exec func() error, opts ...Option) error {
 	return nil
 }
 
+func (f *Form) ConfirmSelections(sels func() []string, opts ...Option) error {
+	for _, opt := range opts {
+		opt(f)
+	}
+	return nil
+}
+
 func (f *Form) selz(opts []string, exec func([]string) error, desc ...func([]string) ConfirmDesc) error {
 	sel := NewMultiSelectField(opts).Value(&f.sel.selected)
 	form := f.NewForm(sel)
@@ -237,6 +244,10 @@ func (f *Form) NewForm(field huh.Field) *huh.Form {
 			field.WithTheme(theme),
 		),
 	).WithProgramOptions(tea.WithAltScreen())
+}
+
+func WrapFormString(val string) (func() string, any) {
+	return func() string { return val }, nil
 }
 
 func NewDescFunc(desc string) func() string {

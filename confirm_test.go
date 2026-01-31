@@ -47,23 +47,6 @@ func TestConfirmForm(t *testing.T) {
 	c.Assert(err, qt.IsNil)
 }
 
-func TestNewConfirm(t *testing.T) {
-	t.SkipNow()
-	c := qt.New(t)
-	form := NewForm()
-	desc := func() string { return "description " }
-	exec := func() error {
-		println("do action")
-		return nil
-	}
-	err := form.confz(desc, exec)
-	if err != nil {
-		c.Assert(err, qt.ErrorIs, ErrActionCancelled)
-		return
-	}
-	c.Assert(err, qt.IsNil)
-}
-
 func TestConfirmModel(t *testing.T) {
 	c := qt.New(t)
 	exec := func() error {
